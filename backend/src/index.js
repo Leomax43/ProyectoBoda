@@ -5,6 +5,8 @@ import { pool } from "./db.js";
 import regalosRoutes from "./routes/regalos.js";
 import aportesRoutes from "./routes/aportes.js";
 import adminRoutes from "./routes/admin.js";
+import mercadopagoRoutes from "./routes/mercadopago.js";
+
 
 dotenv.config();
 
@@ -48,6 +50,8 @@ app.get("/api/ping", (_req, res) => {
 app.use("/api/regalos", regalosRoutes);
 app.use("/api/aportes", aportesRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/mercadopago", mercadopagoRoutes);
+
 
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);

@@ -11,6 +11,8 @@ import {
   Loader2,
   Landmark,
   CreditCard,
+  AlertCircle,
+  Clock,
 } from "lucide-react";
 
 import { API_URL, DATOS_TRANSFERENCIA, formatCLP } from "../config";
@@ -42,7 +44,18 @@ export default function Regalos() {
 
   const [metodoPago, setMetodoPago] = useState("transferencia"); // "transferencia" | "mercadopago"
 
+  // Estado al volver desde Mercado Pago (?pago=exitoso | fallido | pendiente)
+  const [estadoPagoMP, setEstadoPagoMP] = useState(null);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const pago = params.get("pago");
+    if (pago === "exitoso" || pago === "fallido" || pago === "pendiente") {
+      setEstadoPagoMP(pago);
+      // Limpia los parámetros de la URL para que al recargar no se repita
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
 
   useEffect(() => {
     async function cargarRegalos() {
@@ -93,36 +106,50 @@ export default function Regalos() {
     setTimeout(() => setCopiado(""), 2000);
   };
 
-    const confirmarRegalo = async (e) => {
+  const confirmarRegalo = async (e) => {
     e.preventDefault();
     if (!nombre.trim()) {
       setErrorForm("Por favor escribe tu nombre para que los novios sepan quién regala.");
       return;
     }
 
-    if (metodoPago === "mercadopago") {
-      // Aquí conectaremos el POST a /api/mercadopago/crear-preferencia
-      alert("Flujo de Mercado Pago listo para conectar en el siguiente paso.");
-      return;
-    }
-
     setEnviando(true);
-    // ...resto de la función tal como está
     setErrorForm("");
 
+    const payload = {
+      nombre_invitado: nombre.trim(),
+      email_invitado: email.trim() || null,
+      mensaje: mensaje.trim() || null,
+      items: itemsSeleccionados.map((i) => ({
+        regalo_id: i.id,
+        cantidad: i.cantidad,
+      })),
+    };
+
     try {
+      // Flujo Mercado Pago (Checkout Pro)
+      if (metodoPago === "mercadopago") {
+        const res = await fetch(`${API_URL}/api/mercadopago/crear-preferencia`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.init_point) {
+          throw new Error(data.error || "No se pudo iniciar el pago con Mercado Pago");
+        }
+
+        // Redirige al checkout oficial de Mercado Pago
+        window.location.href = data.init_point;
+        return;
+      }
+
+      // Flujo Transferencia bancaria
       const res = await fetch(`${API_URL}/api/aportes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre_invitado: nombre.trim(),
-          email_invitado: email.trim() || null,
-          mensaje: mensaje.trim() || null,
-          items: itemsSeleccionados.map((i) => ({
-            regalo_id: i.id,
-            cantidad: i.cantidad,
-          })),
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -134,10 +161,73 @@ export default function Regalos() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setErrorForm(err.message || "Ocurrió un error. Intenta nuevamente.");
-    } finally {
       setEnviando(false);
+    } finally {
+      if (metodoPago !== "mercadopago") {
+        setEnviando(false);
+      }
     }
   };
+
+
+
+
+
+  
+  // --- RETORNO DESDE MERCADO PAGO ---
+  if (estadoPagoMP) {
+    const configRetorno = {
+      exitoso: {
+        icono: <Heart className="w-7 h-7 text-[#7A1F33] fill-[#D9888F]" />,
+        titulo: "¡Muchas gracias por tu regalo!",
+        texto:
+          "Tu pago fue aprobado y tu dedicatoria ya quedó guardada para Bárbara y Daniel.",
+      },
+      pendiente: {
+        icono: <Clock className="w-7 h-7 text-amber-600" />,
+        titulo: "Tu pago está en proceso",
+        texto:
+          "Tu dedicatoria ya quedó guardada. En cuanto Mercado Pago confirme el pago, se registrará automáticamente.",
+      },
+      fallido: {
+        icono: <AlertCircle className="w-7 h-7 text-[#7A1F33]" />,
+        titulo: "No se pudo completar el pago",
+        texto:
+          "El pago fue rechazado o cancelado. Puedes intentarlo nuevamente con otra tarjeta o elegir transferencia bancaria.",
+      },
+    }[estadoPagoMP];
+
+    return (
+      <div className="max-w-lg mx-auto bg-white border border-[#C5A059]/40 rounded-2xl shadow-sm p-8 text-center space-y-4">
+        <div className="w-14 h-14 rounded-full bg-[#7A1F33]/10 flex items-center justify-center mx-auto">
+          {configRetorno.icono}
+        </div>
+        <h1 className="font-serif text-2xl md:text-3xl text-[#7A1F33]">
+          {configRetorno.titulo}
+        </h1>
+        <p className="text-sm text-[#3A2E30]/80 leading-relaxed">
+          {configRetorno.texto}
+        </p>
+        <div className="pt-2">
+          <button
+            onClick={() => {
+              setEstadoPagoMP(null);
+              setPaso("lista");
+            }}
+            className="bg-[#7A1F33] hover:bg-[#631829] text-white px-6 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Volver a la lista de regalos
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+
+
+
+
+
 
   // --- ESTADO: CARGANDO ---
   if (loading) {
