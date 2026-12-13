@@ -9,8 +9,13 @@ import {
   Copy,
   Heart,
   Loader2,
+  Landmark,
+  CreditCard,
 } from "lucide-react";
+
 import { API_URL, DATOS_TRANSFERENCIA, formatCLP } from "../config";
+
+
 
 export default function Regalos() {
   const [regalos, setRegalos] = useState([]);
@@ -32,6 +37,12 @@ export default function Regalos() {
   // Resultado guardado en Neon
   const [aporteConfirmado, setAporteConfirmado] = useState(null);
   const [copiado, setCopiado] = useState("");
+
+
+
+  const [metodoPago, setMetodoPago] = useState("transferencia"); // "transferencia" | "mercadopago"
+
+
 
   useEffect(() => {
     async function cargarRegalos() {
@@ -82,14 +93,21 @@ export default function Regalos() {
     setTimeout(() => setCopiado(""), 2000);
   };
 
-  const confirmarRegalo = async (e) => {
+    const confirmarRegalo = async (e) => {
     e.preventDefault();
     if (!nombre.trim()) {
       setErrorForm("Por favor escribe tu nombre para que los novios sepan quién regala.");
       return;
     }
 
+    if (metodoPago === "mercadopago") {
+      // Aquí conectaremos el POST a /api/mercadopago/crear-preferencia
+      alert("Flujo de Mercado Pago listo para conectar en el siguiente paso.");
+      return;
+    }
+
     setEnviando(true);
+    // ...resto de la función tal como está
     setErrorForm("");
 
     try {
@@ -283,6 +301,7 @@ export default function Regalos() {
 
   // --- PASO 2: FORMULARIO DE DEDICATORIA Y RESUMEN ---
   if (paso === "checkout") {
+    
     return (
       <div className="space-y-6">
         <button
@@ -349,14 +368,76 @@ export default function Regalos() {
 
             {errorForm && <p className="text-xs text-[#7A1F33]">{errorForm}</p>}
 
+            {/* Selector de método de pago */}
+          <div className="space-y-2 pt-2">
+            <label className="block text-xs font-medium uppercase tracking-wider text-[#3A2E30]/70">
+              ¿Cómo prefieres realizar tu regalo?
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setMetodoPago("transferencia")}
+                className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  metodoPago === "transferencia"
+                    ? "border-[#7A1F33] bg-[#7A1F33]/5 ring-1 ring-[#7A1F33]"
+                    : "border-[#C5A059]/40 bg-white hover:border-[#7A1F33]/50"
+                }`}
+              >
+                <Landmark
+                  className={`w-5 h-5 mt-0.5 shrink-0 ${
+                    metodoPago === "transferencia"
+                      ? "text-[#7A1F33]"
+                      : "text-[#3A2E30]/50"
+                  }`}
+                />
+                <div>
+                  <p className="text-sm font-medium text-[#3A2E30]">
+                    Transferencia
+                  </p>
+                  <p className="text-xs text-[#3A2E30]/60">
+                    Directo a cuenta bancaria (sin comisión)
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMetodoPago("mercadopago")}
+                className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  metodoPago === "mercadopago"
+                    ? "border-[#7A1F33] bg-[#7A1F33]/5 ring-1 ring-[#7A1F33]"
+                    : "border-[#C5A059]/40 bg-white hover:border-[#7A1F33]/50"
+                }`}
+              >
+                <CreditCard
+                  className={`w-5 h-5 mt-0.5 shrink-0 ${
+                    metodoPago === "mercadopago"
+                      ? "text-[#7A1F33]"
+                      : "text-[#3A2E30]/50"
+                  }`}
+                />
+                <div>
+                  <p className="text-sm font-medium text-[#3A2E30]">
+                    Mercado Pago
+                  </p>
+                  <p className="text-xs text-[#3A2E30]/60">
+                    Tarjeta de crédito (cuotas) o débito
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
+
             <button
               type="submit"
               disabled={enviando}
               className="w-full bg-[#7A1F33] text-white py-3 rounded-xl text-sm font-medium hover:bg-[#631829] disabled:opacity-60 transition-colors cursor-pointer"
             >
               {enviando
-                ? "Guardando dedicatoria..."
-                : "Confirmar regalo y ver datos de transferencia"}
+                ? "Procesando..."
+                : metodoPago === "mercadopago"
+                  ? "Ir a pagar con Mercado Pago"
+                  : "Confirmar regalo y ver datos de transferencia"}
             </button>
           </form>
 

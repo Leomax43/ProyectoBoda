@@ -40,6 +40,11 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
+// Ruta ligera para cron externo (mantiene despierto a Render sin despertar a Neon)
+app.get("/api/ping", (_req, res) => {
+  res.status(200).json({ status: "awake" });
+});
+
 app.use("/api/regalos", regalosRoutes);
 app.use("/api/aportes", aportesRoutes);
 app.use("/api/admin", adminRoutes);

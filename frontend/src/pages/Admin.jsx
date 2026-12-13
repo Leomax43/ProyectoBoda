@@ -121,9 +121,12 @@ export default function Admin() {
 
       if (res.ok) {
         setAportes((prev) => prev.filter((a) => a.id !== id));
+      } else {
+        alert("No se pudo eliminar el aporte. Intenta nuevamente.");
       }
     } catch (err) {
       console.error("Error eliminando aporte:", err);
+      alert("Error de conexión con el servidor al eliminar el aporte. Intenta nuevamente.");
     }
   };
 
@@ -346,6 +349,7 @@ export default function Admin() {
                       }
                       className="p-1.5 rounded-lg text-[#3A2E30]/50 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                       title="Eliminar aporte"
+                      
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

@@ -3,12 +3,12 @@ export const API_URL =
 
 // Reemplaza estos datos por la cuenta real donde recibirán las transferencias
 export const DATOS_TRANSFERENCIA = {
-  titular: "Bárbara Piñones / Daniel Herrera",
-  rut: "12.345.678-9",
-  banco: "Banco Estado",
-  tipoCuenta: "Cuenta RUT / Vista",
-  numeroCuenta: "12345678",
-  correo: "boda.barbaraydaniel@gmail.com",
+  titular: "Bárbara Javiera Piñones Pastén",
+  rut: "20.544.771-7",
+  banco: "Coopeuch",
+  tipoCuenta: "Cuenta Vista",
+  numeroCuenta: "190767836",
+  correo: "barbaritapipa@gmail.com",
 };
 
 export function formatCLP(monto) {
