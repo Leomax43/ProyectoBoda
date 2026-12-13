@@ -9,6 +9,8 @@ import {
   Clock,
   Gift,
   Heart,
+  Landmark, 
+  CreditCard,
 } from "lucide-react";
 import { API_URL, formatCLP } from "../config";
 
@@ -32,6 +34,11 @@ export default function Admin() {
   const [titulo, setTitulo] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [precio, setPrecio] = useState("");
+
+
+  const [filtroMetodo, setFiltroMetodo] = useState("todos"); // "todos" | "transferencia" | "mercadopago"
+
+
 
   const cargarDatos = useCallback(async (pwd) => {
     setCargando(true);
@@ -230,6 +237,14 @@ export default function Admin() {
     .filter((a) => a.estado !== "recibido")
     .reduce((acc, a) => acc + a.monto_total, 0);
 
+
+
+
+  const aportesFiltrados = aportes.filter((a) => {
+    if (filtroMetodo === "todos") return true;
+    return (a.metodo_pago || "transferencia") === filtroMetodo;
+  });
+
   return (
     <div className="space-y-6">
       {/* Encabezado */}
@@ -295,15 +310,40 @@ export default function Admin() {
         <p className="text-xs text-[#3A2E30]/60">Actualizando datos...</p>
       )}
 
+
+
       {/* TAB 1: APORTES */}
       {tab === "aportes" && (
         <div className="space-y-4">
-          {aportes.length === 0 ? (
+          {/* Filtro por método de pago */}
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: "todos", label: "Todos" },
+              { id: "transferencia", label: "Transferencia" },
+              { id: "mercadopago", label: "Mercado Pago" },
+            ].map((op) => (
+              <button
+                key={op.id}
+                onClick={() => setFiltroMetodo(op.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  filtroMetodo === op.id
+                    ? "bg-[#7A1F33] text-white"
+                    : "bg-white border border-[#C5A059]/40 text-[#3A2E30]/75 hover:border-[#7A1F33]"
+                }`}
+              >
+                {op.label}
+              </button>
+            ))}
+          </div>
+
+          {aportesFiltrados.length === 0 ? (
             <div className="bg-white border border-[#C5A059]/30 rounded-2xl p-8 text-center text-sm text-[#3A2E30]/70">
-              Aún no hay regalos registrados.
+              {aportes.length === 0
+                ? "Aún no hay regalos registrados."
+                : "No hay regalos registrados con este método de pago."}
             </div>
           ) : (
-            aportes.map((aporte) => (
+            aportesFiltrados.map((aporte) => (
               <div
                 key={aporte.id}
                 className="bg-white border border-[#C5A059]/30 rounded-2xl p-5 space-y-3 shadow-xs"
@@ -317,6 +357,16 @@ export default function Admin() {
                       {new Date(aporte.creado_en).toLocaleString("es-CL")}
                       {aporte.email_invitado ? ` · ${aporte.email_invitado}` : ""}
                     </p>
+
+                    {aporte.metodo_pago === "mercadopago" ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-50 text-sky-700 border border-sky-200">
+                      <CreditCard className="w-3 h-3" /> Mercado Pago
+                    </span>
+                    ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FDFBF7] text-[#3A2E30]/75 border border-[#C5A059]/40">
+                      <Landmark className="w-3 h-3" /> Transferencia
+                    </span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">

@@ -51,16 +51,17 @@ router.post("/crear-preferencia", async (req, res) => {
 
     // 2. Guardar aporte en Neon como 'pendiente'
     const { rows: aporteRows } = await dbClient.query(
-      `INSERT INTO aportes (nombre_invitado, email_invitado, mensaje, monto_total, estado)
-       VALUES ($1, $2, $3, $4, 'pendiente')
-       RETURNING id`,
-      [
-        nombre_invitado.trim(),
-        email_invitado?.trim() || null,
-        mensaje?.trim() || null,
-        montoTotal,
-      ]
+        `INSERT INTO aportes (nombre_invitado, email_invitado, mensaje, monto_total, estado, metodo_pago)
+        VALUES ($1, $2, $3, $4, 'pendiente', 'mercadopago')
+        RETURNING id`,
+    [
+    nombre_invitado.trim(),
+    email_invitado?.trim() || null,
+    mensaje?.trim() || null,
+    montoTotal,
+    ]
     );
+
     const aporteId = aporteRows[0].id;
 
     // 3. Guardar detalle de ítems

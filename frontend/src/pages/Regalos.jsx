@@ -173,7 +173,7 @@ export default function Regalos() {
 
 
 
-  
+
   // --- RETORNO DESDE MERCADO PAGO ---
   if (estadoPagoMP) {
     const configRetorno = {
@@ -485,7 +485,7 @@ export default function Regalos() {
                     Transferencia
                   </p>
                   <p className="text-xs text-[#3A2E30]/60">
-                    Directo a cuenta bancaria (sin comisión)
+                    Directo a cuenta bancaria
                   </p>
                 </div>
               </button>
@@ -579,8 +579,8 @@ export default function Regalos() {
         </div>
         <h1 className="font-serif text-3xl text-[#7A1F33]">Lista de Deseos</h1>
         <p className="text-xs md:text-sm text-[#3A2E30]/75 max-w-lg mx-auto">
-          Elige uno o más regalos según lo que quieras aportar. Al confirmar, te
-          mostraremos los datos para realizar la transferencia.
+          Tu compañía es nuestro mejor regalo, acompañanos a construir nuestro futuro juntos.
+          En el siguiente paso podrás dejarnos una dedicatoria especial.
         </p>
       </header>
 

@@ -119,6 +119,7 @@ router.get("/aportes", async (_req, res) => {
         a.mensaje,
         a.monto_total,
         a.estado,
+        a.metodo_pago,
         a.creado_en,
         COALESCE(
           json_agg(
